@@ -72,8 +72,60 @@
                 
                 <!-- Language Always Shows -->
                 <div class="input-row">
-                    <label for="language">Language</label>
-                    <input type="text" id="language" placeholder="en" maxlength="2">
+                    <label for="language-trigger">Language</label>
+                    <div class="custom-select" id="languageSelect">
+                        <button type="button" class="custom-select-trigger" id="language-trigger" aria-haspopup="listbox" aria-expanded="false">
+                            <span class="custom-select-label">English (en)</span>
+                            <span class="custom-select-arrow"></span>
+                        </button>
+                        <ul class="custom-select-panel" role="listbox">
+                            <li class="custom-select-option" data-value="ar" role="option">Arabic (ar)</li>
+                            <li class="custom-select-option" data-value="bn" role="option">Bengali (bn)</li>
+                            <li class="custom-select-option" data-value="bg" role="option">Bulgarian (bg)</li>
+                            <li class="custom-select-option" data-value="my" role="option">Burmese (my)</li>
+                            <li class="custom-select-option" data-value="ca" role="option">Catalan (ca)</li>
+                            <li class="custom-select-option" data-value="zh-ro" role="option">Chinese, Romanized (zh-ro)</li>
+                            <li class="custom-select-option" data-value="zh" role="option">Chinese, Simplified (zh)</li>
+                            <li class="custom-select-option" data-value="zh-hk" role="option">Chinese, Traditional (zh-hk)</li>
+                            <li class="custom-select-option" data-value="cs" role="option">Czech (cs)</li>
+                            <li class="custom-select-option" data-value="da" role="option">Danish (da)</li>
+                            <li class="custom-select-option" data-value="nl" role="option">Dutch (nl)</li>
+                            <li class="custom-select-option selected" data-value="en" role="option">English (en)</li>
+                            <li class="custom-select-option" data-value="tl" role="option">Filipino (tl)</li>
+                            <li class="custom-select-option" data-value="fi" role="option">Finnish (fi)</li>
+                            <li class="custom-select-option" data-value="fr" role="option">French (fr)</li>
+                            <li class="custom-select-option" data-value="de" role="option">German (de)</li>
+                            <li class="custom-select-option" data-value="el" role="option">Greek (el)</li>
+                            <li class="custom-select-option" data-value="he" role="option">Hebrew (he)</li>
+                            <li class="custom-select-option" data-value="hi" role="option">Hindi (hi)</li>
+                            <li class="custom-select-option" data-value="hu" role="option">Hungarian (hu)</li>
+                            <li class="custom-select-option" data-value="id" role="option">Indonesian (id)</li>
+                            <li class="custom-select-option" data-value="it" role="option">Italian (it)</li>
+                            <li class="custom-select-option" data-value="ja" role="option">Japanese (ja)</li>
+                            <li class="custom-select-option" data-value="ja-ro" role="option">Japanese, Romanized (ja-ro)</li>
+                            <li class="custom-select-option" data-value="ko" role="option">Korean (ko)</li>
+                            <li class="custom-select-option" data-value="ko-ro" role="option">Korean, Romanized (ko-ro)</li>
+                            <li class="custom-select-option" data-value="lt" role="option">Lithuanian (lt)</li>
+                            <li class="custom-select-option" data-value="ms" role="option">Malay (ms)</li>
+                            <li class="custom-select-option" data-value="mn" role="option">Mongolian (mn)</li>
+                            <li class="custom-select-option" data-value="no" role="option">Norwegian (no)</li>
+                            <li class="custom-select-option" data-value="fa" role="option">Persian (fa)</li>
+                            <li class="custom-select-option" data-value="pl" role="option">Polish (pl)</li>
+                            <li class="custom-select-option" data-value="pt" role="option">Portuguese (pt)</li>
+                            <li class="custom-select-option" data-value="pt-br" role="option">Portuguese, Brazilian (pt-br)</li>
+                            <li class="custom-select-option" data-value="ro" role="option">Romanian (ro)</li>
+                            <li class="custom-select-option" data-value="ru" role="option">Russian (ru)</li>
+                            <li class="custom-select-option" data-value="sh" role="option">Serbo-Croatian (sh)</li>
+                            <li class="custom-select-option" data-value="es" role="option">Spanish (es)</li>
+                            <li class="custom-select-option" data-value="es-la" role="option">Spanish, LATAM (es-la)</li>
+                            <li class="custom-select-option" data-value="sv" role="option">Swedish (sv)</li>
+                            <li class="custom-select-option" data-value="th" role="option">Thai (th)</li>
+                            <li class="custom-select-option" data-value="tr" role="option">Turkish (tr)</li>
+                            <li class="custom-select-option" data-value="uk" role="option">Ukrainian (uk)</li>
+                            <li class="custom-select-option" data-value="vi" role="option">Vietnamese (vi)</li>
+                        </ul>
+                    </div>
+                    <input type="hidden" id="language" value="en">
                 </div>
             </div>
             <div class="format-options format-options-single">
@@ -117,6 +169,39 @@
         }
         modeSwitch.addEventListener('change', updateFields);
         updateFields(); // Set initial state
+
+        // Custom language dropdown
+        const langSelect = document.getElementById('languageSelect');
+        const langTrigger = langSelect.querySelector('.custom-select-trigger');
+        const langPanel = langSelect.querySelector('.custom-select-panel');
+        const langLabel = langSelect.querySelector('.custom-select-label');
+        const langInput = document.getElementById('language');
+
+        langTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isOpen = langSelect.classList.toggle('open');
+            langTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        langPanel.querySelectorAll('.custom-select-option').forEach(function(opt) {
+            opt.addEventListener('click', function() {
+                langPanel.querySelectorAll('.custom-select-option').forEach(function(o) {
+                    o.classList.remove('selected');
+                });
+                opt.classList.add('selected');
+                langLabel.textContent = opt.textContent;
+                langInput.value = opt.dataset.value;
+                langSelect.classList.remove('open');
+                langTrigger.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!langSelect.contains(e.target)) {
+                langSelect.classList.remove('open');
+                langTrigger.setAttribute('aria-expanded', 'false');
+            }
+        });
     });
     </script>
     <script src="script.js"></script>
